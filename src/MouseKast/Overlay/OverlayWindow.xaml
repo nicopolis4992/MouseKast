@@ -1,0 +1,138 @@
+﻿<Window x:Class="MouseKast.Overlay.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MouseKast"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        UseLayoutRounding="True">
+    <!-- Colores, tamaños y plantillas vienen de Overlay/PanelTheme.xaml (se cambian desde Ajustes). -->
+
+    <Border x:Name="Frame" CornerRadius="14" Padding="4" BorderThickness="2">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="Background" Value="Transparent" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsEditMode}" Value="True">
+                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                        <!-- Un fondo con algo de opacidad es necesario para poder agarrar la ventana. -->
+                        <Setter Property="Background" Value="#55000000" />
+                        <Setter Property="MinWidth" Value="320" />
+                        <Setter Property="MinHeight" Value="90" />
+                        <Setter Property="Cursor" Value="SizeAll" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <Border.ContextMenu>
+            <ContextMenu>
+                <MenuItem x:Name="MenuVertical" Header="Disposición vertical" IsCheckable="True" Click="MenuVertical_Click" />
+                <Separator />
+                <MenuItem Header="Listo (terminar de mover)" Click="MenuDone_Click" />
+            </ContextMenu>
+        </Border.ContextMenu>
+
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Margin="8,4" Foreground="{DynamicResource AccentBrush}" FontSize="13" TextWrapping="Wrap"
+                       Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVis}}"
+                       Text="Arrastra para mover · Clic derecho: opciones · Esc para terminar" />
+
+            <!-- Mouse fijo: siempre visible arriba del panel, muestra en vivo los botones y el scroll. -->
+            <Border DockPanel.Dock="Top" Margin="4" Padding="10,8" CornerRadius="{DynamicResource EntryCornerRadius}"
+                    Background="{DynamicResource PanelBackgroundBrush}"
+                    HorizontalAlignment="{Binding ItemHAlign}"
+                    Visibility="{Binding ShowLiveMouse, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <Viewbox Height="{DynamicResource LiveMouseHeight}">
+                        <Canvas Width="32" Height="46">
+                            <!-- Botón lateral (X1/X2) -->
+                            <Rectangle Canvas.Left="0" Canvas.Top="23" Width="4" Height="10" RadiusX="2" RadiusY="2">
+                                <Rectangle.Style>
+                                    <Style TargetType="Rectangle">
+                                        <Setter Property="Fill" Value="{DynamicResource KeyBorderBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LiveSide}" Value="True">
+                                                <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Rectangle.Style>
+                            </Rectangle>
+                            <!-- Cuerpo -->
+                            <Path Data="M2,19 L30,19 L30,32 C30,40 24,45 16,45 C8,45 2,40 2,32 Z"
+                                  Fill="{DynamicResource KeyBackgroundBrush}" Stroke="{DynamicResource MouseOutlineBrush}" StrokeThickness="1.5" />
+                            <!-- Botón izquierdo -->
+                            <Path Data="M16,1 C8,1 2,7 2,15 L2,19 L16,19 Z" Stroke="{DynamicResource MouseOutlineBrush}" StrokeThickness="1.5">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Fill" Value="{DynamicResource KeyBackgroundBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LiveLeft}" Value="True">
+                                                <Setter Property="Fill" Value="{DynamicResource MouseLeftBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                            <!-- Botón derecho -->
+                            <Path Data="M16,1 C24,1 30,7 30,15 L30,19 L16,19 Z" Stroke="{DynamicResource MouseOutlineBrush}" StrokeThickness="1.5">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Fill" Value="{DynamicResource KeyBackgroundBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LiveRight}" Value="True">
+                                                <Setter Property="Fill" Value="{DynamicResource MouseRightBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                            <!-- Rueda: se ilumina con el clic central o con el scroll -->
+                            <Rectangle Canvas.Left="11.5" Canvas.Top="4" Width="9" Height="13" RadiusX="4.5" RadiusY="4.5" StrokeThickness="1">
+                                <Rectangle.Style>
+                                    <Style TargetType="Rectangle">
+                                        <Setter Property="Fill" Value="{DynamicResource KeyBorderBrush}" />
+                                        <Setter Property="Stroke" Value="{DynamicResource MouseOutlineBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LiveMiddle}" Value="True">
+                                                <Setter Property="Fill" Value="{DynamicResource MouseMiddleBrush}" />
+                                                <Setter Property="Stroke" Value="{DynamicResource MouseMiddleBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding LiveWheelActive}" Value="True">
+                                                <Setter Property="Fill" Value="{DynamicResource MouseMiddleBrush}" />
+                                                <Setter Property="Stroke" Value="{DynamicResource MouseMiddleBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Rectangle.Style>
+                            </Rectangle>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="{Binding LiveWheel}" Margin="8,0,2,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource MouseMiddleBrush}" FontWeight="Bold"
+                               MinWidth="{DynamicResource KeyFontSize}" FontSize="{DynamicResource KeyFontSize}" />
+                </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Entries}" ItemTemplate="{StaticResource EntryTemplate}">
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="HorizontalAlignment" Value="{Binding DataContext.ItemHAlign, RelativeSource={RelativeSource AncestorType=Window}}" />
+                        <Setter Property="VerticalAlignment" Value="{Binding DataContext.ItemVAlign, RelativeSource={RelativeSource AncestorType=Window}}" />
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="{Binding DataContext.Orientation, RelativeSource={RelativeSource AncestorType=Window}}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </DockPanel>
+    </Border>
+</Window>
